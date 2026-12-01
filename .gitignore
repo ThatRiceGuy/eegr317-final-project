@@ -5,4 +5,4 @@ simulation/
 work/
 transcript
 *.wlf
-*.qws
+*.qws*.bak
