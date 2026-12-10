@@ -2,6 +2,7 @@ db/
 incremental_db/
 output_files/
 simulation/
+__pycache__/
 work/
 transcript
 *.wlf

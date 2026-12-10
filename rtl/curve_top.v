@@ -1,7 +1,8 @@
 // ============================================================================
 // curve_top.v - Phase 1 top level: MOSFET curve tracer on the DE0-Nano
 //
-//   KEY[0]  press: run a sweep, print IV lines then DONE over the UART
+//   KEY[0]  press: run a sweep, fit Vt and Kn, then print the IV lines,
+//           FIT,<vt_mV>,<kn_uA_per_V2> and DONE over the UART
 //   KEY[1]  hold: reset (gate goes to 0 V)
 //   LED[0]  1 Hz heartbeat      LED[1] sweep running      LED[2] ADC running
 //
@@ -23,8 +24,9 @@ module curve_top #(
     parameter integer RSENSE_MOHM = 21980,     // R_sense, milliohms (DMM: 21.98 ohm)
     parameter integer RTOP_OHM    = 9848,      // VD divider, drain side (DMM: 9.848 k)
     parameter integer RBOT_OHM    = 14785,     // VD divider, ground side (DMM: 14.785 k)
-    parameter integer VT_MV       = 1400,      // provisional Vt for the sat flag
+    parameter integer VT_MV       = 1400,      // provisional Vt (fit pass 1)
     // ---- sweep settings ----
+    parameter integer IMIN_UA     = 500,       // Set C minimum fit current
     parameter integer IMAX_UA     = 30000,     // Set C I_max
     parameter integer STEP        = 4,         // gate codes per point (51 mV)
     parameter integer SETTLE_CYC  = 3_000_000, // 60 ms per point
@@ -82,7 +84,7 @@ module curve_top #(
     iv_sweep #(
         .SETTLE_CYC(SETTLE_CYC), .STEP(STEP), .VREF_MV(VREF_MV),
         .RSENSE_MOHM(RSENSE_MOHM), .RTOP_OHM(RTOP_OHM), .RBOT_OHM(RBOT_OHM),
-        .VT_MV(VT_MV), .IMAX_UA(IMAX_UA), .NAVG_LOG2(4)
+        .VT_MV(VT_MV), .IMIN_UA(IMIN_UA), .IMAX_UA(IMAX_UA), .NAVG_LOG2(4)
     ) u_sweep (
         .clk(CLOCK_50), .rst(rst), .go(go), .level(gate_level),
         .adc_en(adc_en), .adc_last_ch(adc_last_ch),
