@@ -39,7 +39,7 @@
 
 set_global_assignment -name FAMILY "Cyclone IV E"
 set_global_assignment -name DEVICE EP4CE22F17C6
-set_global_assignment -name TOP_LEVEL_ENTITY bench_top
+set_global_assignment -name TOP_LEVEL_ENTITY curve_top
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 25.1STD.0
 set_global_assignment -name PROJECT_CREATION_TIME_DATE "12:47:53  DECEMBER 01, 2026"
 set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
@@ -68,12 +68,6 @@ set_location_assignment PIN_D1 -to LED[4]
 set_location_assignment PIN_F3 -to LED[5]
 set_location_assignment PIN_B1 -to LED[6]
 set_location_assignment PIN_L3 -to LED[7]
-set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
-set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
-set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to CLOCK_50
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to KEY[*]
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[*]
 set_location_assignment PIN_A10 -to ADC_CS_N
 set_location_assignment PIN_B10 -to ADC_SADDR
 set_location_assignment PIN_B14 -to ADC_SCLK
@@ -89,7 +83,12 @@ set_global_assignment -name OUTPUT_IO_TIMING_NEAR_END_VMEAS "HALF VCCIO" -rise
 set_global_assignment -name OUTPUT_IO_TIMING_NEAR_END_VMEAS "HALF VCCIO" -fall
 set_global_assignment -name OUTPUT_IO_TIMING_FAR_END_VMEAS "HALF SIGNAL SWING" -rise
 set_global_assignment -name OUTPUT_IO_TIMING_FAR_END_VMEAS "HALF SIGNAL SWING" -fall
-set_global_assignment -name SDC_FILE rtl/bench_top.sdc
+set_location_assignment PIN_C3 -to GATE_PWM
+set_location_assignment PIN_A3 -to STEP_SYNC
+set_global_assignment -name VERILOG_FILE rtl/iv_sweep.v
+set_global_assignment -name SDC_FILE rtl/curve_top.sdc
+set_global_assignment -name VERILOG_FILE rtl/adc_avg.v
+set_global_assignment -name VERILOG_FILE rtl/curve_top.v
 set_global_assignment -name VERILOG_FILE rtl/step_gen.v
 set_global_assignment -name VERILOG_FILE rtl/gate_pwm.v
 set_global_assignment -name VERILOG_FILE uart_tx.v
@@ -99,6 +98,10 @@ set_global_assignment -name VERILOG_FILE rtl/debounce.v
 set_global_assignment -name VERILOG_FILE rtl/bench_top.v
 set_global_assignment -name VERILOG_FILE rtl/adc_bench.v
 set_global_assignment -name VERILOG_FILE blink/blink.v
-set_location_assignment PIN_C3 -to GATE_PWM
-set_location_assignment PIN_A3 -to STEP_SYNC
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to CLOCK_50
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to KEY[*]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LED[*]
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
