@@ -14,3 +14,6 @@ set_false_path -to   [get_ports UART_TXD]
 # (datasheet needs 10 ns). Not timed against CLOCK_50.
 set_false_path -to   [get_ports {ADC_CS_N ADC_SADDR ADC_SCLK}]
 set_false_path -from [get_ports ADC_SDAT]
+
+# Gate PWM and scope trigger: go through a 10 ms RC filter / to a scope.
+set_false_path -to   [get_ports {GATE_PWM STEP_SYNC}]

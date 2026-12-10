@@ -27,14 +27,14 @@ module tb_bench_top;
     reg        clk = 1'b0;
     reg  [1:0] key = 2'b11;                 // buttons released
     wire [7:0] led;
-    wire       cs_n, saddr, sclk, sdat, txd;
+    wire       cs_n, saddr, sclk, sdat, txd, gate_pwm, step_sync;
 
     always #10 clk = ~clk;
 
     bench_top #(.VREF_MV(VREF), .DB_N(4)) dut (
         .CLOCK_50(clk), .KEY(key), .LED(led),
         .ADC_CS_N(cs_n), .ADC_SADDR(saddr), .ADC_SCLK(sclk), .ADC_SDAT(sdat),
-        .UART_TXD(txd)
+        .UART_TXD(txd), .GATE_PWM(gate_pwm), .STEP_SYNC(step_sync)
     );
 
     adc128s022_model adc (.cs_n(cs_n), .sclk(sclk), .din(saddr), .dout(sdat));

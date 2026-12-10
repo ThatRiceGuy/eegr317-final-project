@@ -10,13 +10,18 @@
 //   LED[1]  measuring/printing
 //   LED[2]  ADC running
 //   UART_TXD (JP1 pin 2, GPIO_0[0]) -> USB-UART adapter RX, 115200 8N1
+//   GATE_PWM (JP1 pin 4, GPIO_0[1]) -> gate RC filter (10 kOhm, 1 uF)
+//            step test: alternates 0.82 V / 2.47 V every 200 ms
+//   STEP_SYNC (JP1 pin 6, GPIO_0[3]) -> scope trigger, high while the
+//            gate level is HI
 //
 // Wires and instances only, plus the power-on reset and KEY[1] synchronizer.
 // Set VREF_MV to your DMM reading of the 3.3 V rail (JP1 pin 29), in mV.
 // ============================================================================
 module bench_top #(
     parameter VREF_MV = 3290,       // your DMM reading of the 3.3 V rail, in mV
-    parameter DB_N    = 20          // KEY[0] debounce: 2^20 clocks = 21 ms (testbench uses less)
+    parameter DB_N    = 20,         // KEY[0] debounce: 2^20 clocks = 21 ms (testbench uses less)
+    parameter STEP_HALF = 10_000_000 // gate step test: 200 ms per level
 )(
     input  wire       CLOCK_50,
     input  wire [1:0] KEY,          // active low
@@ -27,7 +32,9 @@ module bench_top #(
     output wire       ADC_SCLK,
     input  wire       ADC_SDAT,     // from ADC DOUT
 
-    output wire       UART_TXD
+    output wire       UART_TXD,
+    output wire       GATE_PWM,
+    output wire       STEP_SYNC
 );
 
     // ---------------- reset: 8 clocks at power-up, or while KEY[1] is held ----------------
@@ -91,6 +98,17 @@ module bench_top #(
     uart_tx #(.CLK_HZ(50_000_000), .BAUD(115_200)) u_uart (
         .clk(CLOCK_50), .rst(rst),
         .data(tx_data), .valid(tx_valid), .ready(tx_ready), .tx(UART_TXD)
+    );
+
+    // ---------------- gate PWM DAC: step test for the settling measurement ----------------
+    wire [7:0] gate_level;
+
+    step_gen #(.HALF(STEP_HALF), .LO(8'd64), .HI(8'd192)) u_step (
+        .clk(CLOCK_50), .rst(rst), .hi(STEP_SYNC), .level(gate_level)
+    );
+
+    gate_pwm #(.WIDTH(8)) u_gate (
+        .clk(CLOCK_50), .rst(rst), .level(gate_level), .pwm(GATE_PWM)
     );
 
     // ---------------- LEDs ----------------
