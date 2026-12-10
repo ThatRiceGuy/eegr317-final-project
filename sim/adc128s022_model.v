@@ -51,6 +51,12 @@ module adc128s022_model (
     real        min_period = 1.0e9;   // SCLK period range seen
     real        max_period = 0.0;
 
+    // Optional "analog" mode for system tests: when use_fixed = 1, channel c
+    // returns fixed_code[c], plus 1 on every other conversion (a little
+    // noise, so averaging is exercised). Set both from the testbench.
+    reg         use_fixed = 1'b0;
+    reg  [11:0] fixed_code [0:7];
+
     // ---------------- internal ----------------
     reg         in_frame = 1'b0;
     reg  [7:0]  din_sr   = 8'd0;
@@ -132,7 +138,8 @@ module adc128s022_model (
             if (fall_cnt == 4) begin
                 // hold: this is the sampling instant
                 conv_ch   = addr_reg;
-                conv_code = {addr_reg, nconv[8:0]};
+                conv_code = use_fixed ? fixed_code[addr_reg] + {11'd0, nconv[0]}
+                                      : {addr_reg, nconv[8:0]};
                 nconv     = nconv + 1;
             end
             if (fall_cnt > 16) begin
