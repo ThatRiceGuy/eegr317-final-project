@@ -67,7 +67,7 @@ module curve_top #(
     wire [11:0] adc_data;
 
     adc_spi #(.HALF_SCLK(8)) u_adc (
-        .clk(CLOCK_50), .rst(rst), .en(adc_en), .last_ch(adc_last_ch),
+        .clk(CLOCK_50), .rst(rst), .en(adc_en), .last_ch(adc_last_ch), .order021(1'b0),
         .adc_cs_n(ADC_CS_N), .adc_sclk(ADC_SCLK), .adc_din(ADC_SADDR), .adc_dout(ADC_SDAT),
         .data(adc_data), .data_ch(adc_ch), .data_valid(adc_valid),
         .sample_stb(), .sample_ch()

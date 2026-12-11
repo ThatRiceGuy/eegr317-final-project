@@ -6,4 +6,6 @@ __pycache__/
 work/
 transcript
 *.wlf
-*.qws*.bak
+*.qws
+*.bak
+*_description.txt

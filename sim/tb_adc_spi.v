@@ -41,7 +41,7 @@ module tb_adc_spi;
     always #10 clk = ~clk;   // 50 MHz
 
     adc_spi #(.HALF_SCLK(8)) dut (
-        .clk(clk), .rst(rst), .en(en), .last_ch(last_ch),
+        .clk(clk), .rst(rst), .en(en), .last_ch(last_ch), .order021(1'b0),
         .adc_cs_n(cs_n), .adc_sclk(sclk), .adc_din(din), .adc_dout(dout),
         .data(data), .data_ch(data_ch), .data_valid(data_valid),
         .sample_stb(sample_stb), .sample_ch(sample_ch)

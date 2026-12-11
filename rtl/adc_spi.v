@@ -4,7 +4,11 @@
 // Runs one 16-SCLK conversion frame after another while `en` is high, and
 // steps through channels 0, 1, ..., last_ch, 0, 1, ...
 //   Phase 1: last_ch = 2  ->  IN0 = VG, IN1 = VS, IN2 = VD
-//   Phase 2: last_ch = 1  ->  IN0 = reference, IN1 = amplifier output
+//   Phase 2: order021 = 1 ->  IN0 = reference, IN2 = steady DC, IN1 = amplifier output
+//            The IN2 conversion between IN0 and IN1 empties the ADC's sampling
+//            capacitor of the IN0 signal, so the charge it dumps into IN1 at the
+//            start of each IN1 track no longer follows the input (measured:
+//            that kickback cut the amplifier's output ~4 %). IN2 results are unused.
 //
 // ADC facts this design relies on (ADC128S022 datasheet, SNAS334F):
 //   - A frame starts when CS falls and ends when CS rises; 16 SCLK rising
@@ -50,6 +54,7 @@ module adc_spi #(
     input  wire        rst,          // synchronous, active high
     input  wire        en,           // run frames back to back while high
     input  wire [2:0]  last_ch,      // sequence channels 0 .. last_ch
+    input  wire        order021,     // 1: sequence 0, 2, 1, 0, 2, 1 ... (Bode; ignores last_ch)
 
     // ADC pins (DE0-Nano names: ADC_CS_N, ADC_SCLK, ADC_SADDR, ADC_SDAT)
     output reg         adc_cs_n,
@@ -143,7 +148,10 @@ module adc_spi #(
                 end
                 discard <= 1'b0;
                 cur_ch  <= next_ch;
-                next_ch <= (next_ch >= last_ch) ? 3'd0 : next_ch + 3'd1;
+                if (order021)
+                    next_ch <= (next_ch == 3'd0) ? 3'd2 : (next_ch == 3'd2) ? 3'd1 : 3'd0;
+                else
+                    next_ch <= (next_ch >= last_ch) ? 3'd0 : next_ch + 3'd1;
             end else if (hp_n == HP_GAP + 6'd1) begin
                 // CS-high gap is over: next frame, or stop
                 if (en) begin

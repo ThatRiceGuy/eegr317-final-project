@@ -11,7 +11,9 @@
 // Pins (JP1):  pin 2 UART_TXD   pin 4 GATE_PWM   pin 6 SIG_DAC
 // ADC:  curve trace  IN0 = VG, IN1 = VS, IN2 = VD divider
 //       Bode         IN0 = DAC node (attenuator input), IN1 = amplifier
-//                    output after the R_B1/R_B2 level shift
+//                    output after the R_B1/R_B2 level shift, IN2 = any steady
+//                    DC node (keep the fixture's VD divider connected; never
+//                    leave IN2 floating). Order IN0, IN2, IN1: 61.3 kS/s per channel.
 //
 // Measured values go in the parameters below. KATT = 1000*(R_A1+R_A2)/R_A2
 // converts channel 0 (attenuator input) to v_sig for the gain.
@@ -78,7 +80,7 @@ module analyzer_top #(
 
     adc_spi #(.HALF_SCLK(8)) u_adc (
         .clk(CLOCK_50), .rst(rst),
-        .en(iv_adc_en | b_adc_en), .last_ch(b_busy ? b_last_ch : iv_last_ch),
+        .en(iv_adc_en | b_adc_en), .last_ch(iv_last_ch), .order021(b_busy),
         .adc_cs_n(ADC_CS_N), .adc_sclk(ADC_SCLK), .adc_din(ADC_SADDR), .adc_dout(ADC_SDAT),
         .data(adc_data), .data_ch(adc_ch), .data_valid(adc_valid),
         .sample_stb(adc_stb), .sample_ch(adc_stb_ch)

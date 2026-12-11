@@ -44,7 +44,7 @@ module tb_analyzer_top;
     real th, a1;
     initial begin
         adc.use_fixed = 1'b1;
-        adc.fixed_code[2] = 12'd0; adc.fixed_code[3] = 12'd0;
+        adc.fixed_code[2] = 12'd3730; adc.fixed_code[3] = 12'd0;
         a1 = A0 * G / 101.0;
     end
     always @(posedge clk) begin

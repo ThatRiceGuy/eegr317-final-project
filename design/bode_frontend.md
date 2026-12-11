@@ -68,11 +68,17 @@ v_gs = v_sig · R_G/(R_G + R_sig) = 9.74 mV · 0.961 = **9.36 mV pk**, so v_gs/V
   - At 20 kHz the output is 0.72 · 9.74 mV · 2.1 ≈ 15 mV pk, about 18 LSB. The DFT averages over 4096 or more samples, which brings the noise well below that.
 - For comparison, 20 mV of drive would give HD2 ≈ 4.7 %.
 
-## 6. Sample budget
+## 6. Sample budget and ADC channel order
 
 - One ADC frame is 16 SCLK cycles at 3.125 MHz, plus chip-select timing: 272 clocks = 5.44 µs.
-- Channels 0 and 1 alternate, so each channel is sampled every 10.88 µs, or **91.9 kS/s per channel**.
-- At 20 kHz that is **4.6 samples per signal cycle per channel**. That's above the Nyquist minimum of 2, and the DFT doesn't need samples locked to the signal.
+- **The channel order is IN0 → IN2 → IN1.** IN2 is any steady DC node; here it's the curve fixture's VD divider, which sits at about 3.0 V with the transistor removed and has a 100 nF capacitor on it.
+- **Why IN2 goes in between:** the ADC's sampling capacitor arrives at each new channel still charged to the previous channel's voltage, and dumps that charge into the new node.
+  - With the order IN0 → IN1, it dumped the input sine into the amplifier output 92,000 times a second, cancelling part of the inverted output.
+  - **Measured effect:** the 1 kHz output was 142 mV with the ADC idle and 135 mV with it sampling, a −4 % gain error.
+  - Sampling the steady IN2 node first leaves only a DC charge to dump into IN1, which doesn't follow the signal.
+  - Results from IN2 are ignored.
+- **Rate:** each channel is sampled every 3 frames (16.32 µs), or **61.3 kS/s per channel**. At 20 kHz that is **3.06 samples per signal cycle per channel**. That's above the Nyquist minimum of 2, and the DFT doesn't need samples locked to the signal.
+- **Window:** a measurement window of at least 4096 samples per channel lasts at least 67 ms.
 
 ## 7. Wiring summary
 
@@ -82,5 +88,6 @@ v_gs = v_sig · R_G/(R_G + R_sig) = 9.74 mV · 0.961 = **9.36 mV pk**, so v_gs/V
 | DAC node | ADC IN0; also 470 kΩ → v_sig node |
 | v_sig node | 4.7 kΩ to GND; 47 Ω → C_C1 (replaces the separate 4.7 kΩ R_sig) |
 | Level-shift node (R_B1/R_B2) | ADC IN1 |
+| Curve fixture VD divider (steady DC, 100 nF) | ADC IN2: keep it connected, never floating |
 
-Disconnect the curve-trace fixture from IN0 and IN1 while the Bode analyzer is wired.
+Disconnect the curve-trace fixture from IN0 and IN1 while the Bode analyzer is wired, but leave its VD divider on IN2.
