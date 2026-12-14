@@ -11,35 +11,42 @@ Reproduce every number below with `py design/amp_calc.py`.
 ## 1. Schematic
 
 ```
-                         V_DD = 4.82 V
-                 ┌──────────┴───────────┐
-               R_G1 220k              R_D 560
-                 │                      │ drain (≈4.00 V)
- v_sig ─R_sig─┤├─┼──── G ──┬─────┐  ┌───┴──────┐   C_C2 10µ (+ at drain)
- (atten) 4.7k C_C1│  (2.51V)│     └─┤ 2N7000   ├───┤├────┬──────► ADC IN1 (channel 1)
-            1 µF │      C_gd,ext    └───┬──────┘          │   (bias 1.65 V)
-               R_G2 240k  680 pF        │ source         R_B1 10k to 3.3 V
-                 │     (gate→drain)     │ (≈0.92 V)      R_B2 10k to GND
-                GND                   R_S 628 ║ C_S 57 µF (+ at source)
-                                        │
-                                       GND
+                              V_DD = 4.82 V (JP1 pin 11)                +3.3 V (JP1 pin 29)
+                    ┌─────────────────┴──────────────────┐                     │
+                  R_G1 220k                            R_D 560               R_B1 10k
+                    │              C_gd,ext 680 pF       │ D (≈4.00 V)         │
+                    │           ┌───────┤├───────────────┤                     │
+ Attenuator (R_sig = 4.66 kΩ)   │                        │        C_C2 10 µF   │
+ DAC ─R_A1 470k─┬─R_A3 47─┤├────┼──── G ─────────────────┤ 2N7000 ──┤├────────┼────► ADC IN1
+ node        R_A2 4.7k   C_C1   │   (≈2.515 V)           │ (+ at drain)        │     (channel 1,
+ (ADC IN0)      │        1 µF   │                        │ S (≈0.919 V)        │      bias 1.65 V)
+               GND            R_G2 240k        ┌─────────┼──────────┐        R_B2 10k
+                                │            R_S 628   C_S1 47 µF  C_S2 10 µF  │
+                               GND           (meas.    electrolytic ceramic   GND
+                                              626 Ω)   (+ at source) (106)
+                                               └─────────┴──────────┘
+                                                        GND
 ```
 
+- **Attenuator:** R_A1 = 470 kΩ from the DAC filter node (also ADC IN0, the reference) to the tap, R_A2 = 4.7 kΩ from the tap to ground, and R_A3 = 47 Ω in series from the tap to C_C1. Measured values are 460.9 kΩ, 4.657 kΩ and 46.66 Ω: a ratio of 1/99.97 and a Thevenin resistance R_sig = 4.657 kΩ (target 4.7 kΩ, −0.9 %). The 2 V p-p DAC signal becomes about 10 mV pk at the amplifier input.
 - **C_gd,ext (680 pF, film) connects gate to drain**, as the spec requires. The final sweep is repeated with it removed to show the Miller effect.
 - R_B1/R_B2 form the level-shift network. Its Thevenin equivalent is the load R_L = 10k‖10k = 5 kΩ to 1.65 V.
-- Electrolytic polarity: C_S + at the source. C_C2 + at the drain (4.00 V > 1.65 V). C_C1 is a film capacitor.
-- The output goes to ADC channel 1. The attenuator input, the reference, goes to channel 0. During the Bode sweep, disconnect the curve-trace fixture from IN0/IN1.
+- C_S is a 47 µF electrolytic in parallel with a 10 µF ceramic (code 106), 57 µF total.
+- Electrolytic polarity: C_S1 + at the source. C_C2 + at the drain (4.00 V > 1.65 V). C_C1 is a film capacitor.
+- ADC channels during the Bode sweep: IN0 = attenuator input (reference), IN1 = amplifier output. IN2 stays on the curve-trace fixture's drain divider. The ADC reads them in the order IN0 → IN2 → IN1.
+- Node voltages on the drawing are model predictions at V_DD = 4.82 V. The measured values are V_G 2.478 V (with the DMM attached), V_S 0.915 V and V_D 3.994 V (Section 8).
 
 | Part | Value as built |
 |---|---|
+| R_A1 / R_A2 / R_A3 (attenuator) | 470 kΩ / 4.7 kΩ / 47 Ω (measured 460.9 kΩ / 4.657 kΩ / 46.66 Ω) |
+| R_sig | 4.657 kΩ (attenuator Thevenin resistance) |
 | R_G1 / R_G2 | 220 kΩ / 240 kΩ |
-| R_S | 628 Ω |
+| R_S | 628 Ω (measured 626 Ω) |
 | R_D | 560 Ω |
 | R_B1, R_B2 | 10 kΩ, 10 kΩ |
-| R_sig | 4.7 kΩ total, counting the attenuator's Thevenin resistance (set in Checkpoint 3) |
 | C_C1 | 1 µF film |
 | C_C2 | 10 µF electrolytic |
-| C_S | 57 µF (47 µF ‖ 10 µF electrolytic) |
+| C_S | 57 µF (47 µF electrolytic ‖ 10 µF ceramic) |
 | C_gd,ext | 680 pF film |
 
 ## 2. Device model at the bias point (square-law misfit)
